@@ -1,6 +1,8 @@
+<sub>[← 返回 XYZ 全家桶](https://github.com/jasminethurder/XYZ-Suite)</sub>
+
 # XYZ TeXFlow
 
-XYZ TeXFlow 是一个 macOS 原生的 LaTeX 编辑器，属于 XYZ 系列。左边写源码，右边看 PDF，保存后自动编译。编译出错时，它会用中文说明哪里错了、该怎么改。它还内置 Codex 对话：Codex 提出的每一处修改都由你逐条确认，确认后才会写进文件。
+XYZ TeXFlow 是一个 macOS 原生的 LaTeX 编辑器，属于 [XYZ 系列](https://github.com/jasminethurder/XYZ-Suite)。左边写源码，右边看 PDF，保存后自动编译。编译出错时，它会用中文说明哪里错了、该怎么改。它还内置 Codex 对话：Codex 提出的每一处修改都由你逐条确认，确认后才会写进文件。
 
 ## 主要功能
 
