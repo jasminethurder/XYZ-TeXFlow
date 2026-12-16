@@ -95,7 +95,7 @@ echo "▸ 推送到 GitHub"
 gitgh push -q origin main
 
 echo "▸ 打包"
-./scripts/build_app.sh release >/dev/null
+./scripts/build_app.sh universal >/dev/null
 rm -f "$ZIP" dist/update.json
 ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
 BUILT="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")"

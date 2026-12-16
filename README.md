@@ -14,7 +14,7 @@ XYZ TeXFlow 是一个 macOS 原生的 LaTeX 编辑器，属于 XYZ 系列。左�
 
 ## 安装
 
-需要 macOS 14 或更高版本（Apple 芯片），以及 [MacTeX](https://www.tug.org/mactex/)（或包含 `latexmk` 的 TeX Live）。Codex 对话是可选功能：装了 ChatGPT 桌面版就能直接用，也可以用 `npm i -g @openai/codex` 安装。
+需要 macOS 14 或更高版本，以及 [MacTeX](https://www.tug.org/mactex/)（或包含 `latexmk` 的 TeX Live）。Apple 芯片和 Intel 都支持（Intel Mac 未实测）。Codex 对话是可选功能：装了 ChatGPT 桌面版就能直接用，也可以用 `npm i -g @openai/codex` 安装。
 
 ### 下载安装
 
@@ -82,7 +82,7 @@ swift test
 
 ```bash
 ./scripts/release.sh --setup-key   # 只需一次：生成签名密钥，存进“钥匙串”，公钥写进 Info.plist
-./scripts/release.sh 1.2           # 发布 1.2：跑测试、改版本号、打包、签名、发布到 GitHub Releases
+./scripts/release.sh 1.2           # 发布 1.2：跑测试、改版本号、打包（Apple 芯片 + Intel 通用版）、签名、发布到 GitHub Releases
 ```
 
 签名密钥在“钥匙串访问”里，名称是 “TeXFlow Update Signing”，请自行备份。如果密钥丢了，已经安装的版本就收不到后续更新。
