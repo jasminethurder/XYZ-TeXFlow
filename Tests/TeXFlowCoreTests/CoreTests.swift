@@ -618,3 +618,49 @@ final class ToolVersionTests: XCTestCase {
         XCTAssertEqual(ToolVersion.shellQuoted("/Users/a/My TeX/tlmgr"), "'/Users/a/My TeX/tlmgr'")
     }
 }
+
+final class UpdateSupportTests: XCTestCase {
+    func testVersionCompare() {
+        XCTAssertTrue(AppVersion.isNewer("1.10", than: "1.9"))
+        XCTAssertTrue(AppVersion.isNewer("1.1", than: "1.0"))
+        XCTAssertTrue(AppVersion.isNewer("v2", than: "1.9.9"))
+        XCTAssertFalse(AppVersion.isNewer("1.0", than: "1"))
+        XCTAssertFalse(AppVersion.isNewer("1.0.0", than: "1.0.1"))
+        XCTAssertEqual(AppVersion.compare("1.2-beta", "1.2"), .orderedSame)
+    }
+
+    func testSignatureRoundTripAndTamper() throws {
+        let priv = UpdateSignature.generatePrivateKey()
+        let pub = try UpdateSignature.publicKey(fromPrivateKey: priv)
+        var data = Data("TeXFlow.zip contents".utf8)
+        let sig = try UpdateSignature.sign(data, privateKey: priv)
+        XCTAssertTrue(UpdateSignature.isValid(sig, for: data, publicKey: pub))
+        data[0] ^= 1
+        XCTAssertFalse(UpdateSignature.isValid(sig, for: data, publicKey: pub))
+        // 另一把钥匙签的也不行
+        let other = try UpdateSignature.publicKey(fromPrivateKey: UpdateSignature.generatePrivateKey())
+        XCTAssertFalse(UpdateSignature.isValid(sig, for: Data("TeXFlow.zip contents".utf8), publicKey: other))
+        XCTAssertFalse(UpdateSignature.isValid("not base64", for: data, publicKey: pub))
+        XCTAssertThrowsError(try UpdateSignature.sign(data, privateKey: "bad"))
+    }
+
+    func testManifestRoundTrip() throws {
+        let m = UpdateManifest(version: "1.1", build: "2", minimumSystemVersion: "14.0",
+                               url: URL(string: "https://github.com/o/r/releases/download/v1.1/TeXFlow.zip")!,
+                               size: 123, signature: "c2ln", notes: "- 新增一键更新")
+        let decoded = try UpdateManifest.decode(m.encoded())
+        XCTAssertEqual(decoded, m)
+        let minimal = try UpdateManifest.decode(Data(#"{"version":"1.2","url":"https://x/y.zip","signature":"abc"}"#.utf8))
+        XCTAssertEqual(minimal.version, "1.2")
+        XCTAssertNil(minimal.notes)
+    }
+}
+
+final class ReleaseNotesTests: XCTestCase {
+    func testPlainText() {
+        let md = "## What's Changed\r\n* 新增一键更新 by @someone\n- 修复 PDF 跳回首页\n\n\n<!-- 注释 -->\n**Full Changelog**: https://x/compare/v1.0...v1.1\n\n"
+        XCTAssertEqual(ReleaseNotes.plainText(md),
+                       "**What's Changed**\n• 新增一键更新 by @someone\n• 修复 PDF 跳回首页\n\n**Full Changelog**: https://x/compare/v1.0...v1.1")
+        XCTAssertEqual(ReleaseNotes.plainText("  \n\n"), "")
+    }
+}

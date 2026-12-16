@@ -62,6 +62,8 @@ private struct SettingsPage<Content: View>: View {
 
 struct GeneralSettingsView: View {
     @AppStorage(SettingsKey.restoreProjects) private var restore = true
+    @AppStorage(SettingsKey.updateAutoCheck) private var autoCheckUpdates = true
+    @AppStorage(SettingsKey.updateLastCheck) private var lastUpdateCheck = 0.0
 
     var body: some View {
         SettingsPage {
@@ -77,7 +79,28 @@ struct GeneralSettingsView: View {
                 }
             }
             Section {
-                LabeledContent("版本", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")
+                Toggle("自动检查更新", isOn: $autoCheckUpdates)
+                HStack {
+                    Text(lastUpdateCheck > 0
+                         ? "上次检查：\(Date(timeIntervalSince1970: lastUpdateCheck).formatted(date: .abbreviated, time: .shortened))"
+                         : "还没有检查过")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("检查更新…") {
+                        Task { await Updater.shared.check(userInitiated: true) }
+                    }
+                }
+            } header: {
+                Text("软件更新")
+            } footer: {
+                Text("每天打开 TeXFlow 时检查一次 GitHub 上有没有新版本。新版本带有作者的签名，验证无误才会安装；安装后自动重新打开，打开着的项目会自动恢复。")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Section {
+                LabeledContent("版本", value: "\(Updater.currentVersion)（\(Updater.currentBuild)）")
             } header: {
                 Text("关于")
             } footer: {

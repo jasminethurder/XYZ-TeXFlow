@@ -59,6 +59,12 @@ enum SettingsKey {
 
     static let restoreProjects = "general.restore"
     static let lastProjectParent = "general.lastParent"
+
+    static let updateAutoCheck = "update.autoCheck"
+    static let updateLastCheck = "update.lastCheck"
+    static let updateSkippedVersion = "update.skippedVersion"
+    /// 只用于测试：换一个检查更新的地址（更新包仍然必须用内置公钥验证通过）
+    static let updateFeedOverride = "update.feedURL"
 }
 
 /// 全局偏好设置（UserDefaults）。
@@ -91,6 +97,7 @@ final class AppSettings {
             SettingsKey.followCursor: true,
             SettingsKey.pdfNightMode: false,
             SettingsKey.restoreProjects: true,
+            SettingsKey.updateAutoCheck: true,
         ])
     }
 

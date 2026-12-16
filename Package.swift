@@ -16,6 +16,12 @@ let package = Package(
             dependencies: ["TeXFlowCore"],
             path: "Sources/TeXFlow"
         ),
+        // 发布新版本用：生成签名密钥、给更新包签名、生成 update.json（见 scripts/release.sh）
+        .executableTarget(
+            name: "TeXFlowRelease",
+            dependencies: ["TeXFlowCore"],
+            path: "Sources/TeXFlowRelease"
+        ),
         .testTarget(
             name: "TeXFlowCoreTests",
             dependencies: ["TeXFlowCore"],

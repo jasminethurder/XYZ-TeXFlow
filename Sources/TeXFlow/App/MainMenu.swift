@@ -44,6 +44,7 @@ enum MainMenu {
         servicesItem.submenu = services
         let app = submenu("TeXFlow", [
             item("关于 TeXFlow", #selector(NSApplication.orderFrontStandardAboutPanel(_:))),
+            item("检查更新…", #selector(AppDelegate.checkForUpdates(_:))),
             sep(),
             item("设置…", #selector(AppDelegate.showSettings(_:)), ","),
             item("欢迎窗口", #selector(AppDelegate.showWelcome(_:)), "1", [.command, .shift]),

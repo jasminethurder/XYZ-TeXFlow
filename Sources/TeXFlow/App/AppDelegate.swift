@@ -44,6 +44,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             WelcomeWindowController.shared.show()
         }
         NSApp.activate()
+        // 启动几秒后再检查更新，不拖慢打开速度
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+            Updater.shared.checkOnLaunchIfNeeded()
+        }
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
@@ -65,8 +69,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let manager = WorkspaceManager.shared
         for c in manager.controllers {
             guard let w = c.window else { continue }
-            if !c.windowShouldClose(w) { return .terminateCancel }
+            if !c.windowShouldClose(w) {
+                Updater.shared.terminationCancelled()
+                return .terminateCancel
+            }
         }
+        // 已下载好的新版本在这里换上（失败时取消退出，并说明原因）
+        if !Updater.shared.performPendingInstall() { return .terminateCancel }
         manager.saveOpenProjects()
         manager.isTerminating = true
         return .terminateNow
@@ -86,6 +95,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc func openDocument(_ sender: Any?) { WorkspaceManager.shared.showOpenPanel() }
     @objc func showWelcome(_ sender: Any?) { WelcomeWindowController.shared.show() }
     @objc func showSettings(_ sender: Any?) { SettingsWindowController.shared.show() }
+
+    @objc func checkForUpdates(_ sender: Any?) {
+        Task { await Updater.shared.check(userInitiated: true) }
+    }
 
     @objc func checkEnvironment(_ sender: Any?) {
         SettingsWindowController.shared.show(tab: "通用")
