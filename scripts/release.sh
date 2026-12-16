@@ -20,6 +20,9 @@ plist() { /usr/libexec/PlistBuddy -c "Print :$1" "$PLIST" 2>/dev/null || true; }
 tool() { swift run -q TeXFlowRelease "$@"; }
 private_key() { security find-generic-password -s "$KEY_SERVICE" -a "$KEY_ACCOUNT" -w 2>/dev/null; }
 die() { echo "✗ $*" >&2; exit 1; }
+# 用 gh 的登录凭据访问 GitHub，不需要改全局 git 设置。
+# 先清空其他凭据助手，免得 git 把令牌另存进钥匙串
+gitgh() { git -c credential.helper= -c 'credential.helper=!gh auth git-credential' "$@"; }
 
 # ---------- 第一次：生成签名密钥 ----------
 if [ "${1:-}" = "--setup-key" ]; then
@@ -59,6 +62,9 @@ private_key >/dev/null || die "钥匙串里没有签名密钥，先运行 ./scri
 gh auth status >/dev/null 2>&1 || die "GitHub 命令行没有登录，先运行 gh auth login"
 [ "$(git rev-parse --abbrev-ref HEAD)" = "main" ] || die "请在 main 分支上发布"
 git diff --quiet && git diff --cached --quiet || die "还有没提交的改动，请先提交"
+gitgh fetch -q origin main || die "连不上 GitHub 仓库"
+git merge-base --is-ancestor origin/main HEAD || die "GitHub 上的 main 有本地没有的提交，先运行 git pull"
+gitgh push -q --dry-run origin main || die "没有权限推送到 GitHub，先运行 gh auth login"
 gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1 && die "$TAG 已经发布过了"
 
 CURRENT="$(plist CFBundleShortVersionString)"
@@ -86,7 +92,7 @@ fi
 BUILD="$(plist CFBundleVersion)"
 
 echo "▸ 推送到 GitHub"
-git push -q origin main
+gitgh push -q origin main
 
 echo "▸ 打包"
 ./scripts/build_app.sh release >/dev/null
