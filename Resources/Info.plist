@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>zh_CN</string>
 	<key>CFBundleDisplayName</key>
-	<string>TeXFlow</string>
+	<string>XYZ TeXFlow</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
@@ -50,7 +50,7 @@
 		<string>zh-Hans</string>
 	</array>
 	<key>CFBundleName</key>
-	<string>TeXFlow</string>
+	<string>XYZ TeXFlow</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -72,7 +72,7 @@
 	<key>TFUpdatePublicKey</key>
 	<string>q0tsTFHtE027mHE0gf96aXxeDQmVRMHTbgFpB23xrzs=</string>
 	<key>TFUpdateRepository</key>
-	<string>jasminethurder/TeXFlow</string>
+	<string>jasminethurder/XYZ-TeXFlow</string>
 	<key>UTImportedTypeDeclarations</key>
 	<array>
 		<dict>

@@ -94,7 +94,7 @@ struct GeneralSettingsView: View {
             } header: {
                 Text("软件更新")
             } footer: {
-                Text("每天打开 TeXFlow 时检查一次 GitHub 上有没有新版本。新版本带有作者的签名，验证无误才会安装；安装后自动重新打开，打开着的项目会自动恢复。")
+                Text("每天打开 XYZ TeXFlow 时检查一次 GitHub 上有没有新版本。新版本带有作者的签名，验证无误才会安装；安装后自动重新打开，打开着的项目会自动恢复。")
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -328,7 +328,7 @@ struct CodexSettingsView: View {
         SettingsPage {
             codexSections
             Section("工作方式") {
-                Text("Codex 在项目的副本（位于 ~/Library/Caches/TeXFlow/codex）中修改文件，不会直接改动你的项目。每一轮结束后，TeXFlow 列出所有改动，你逐处接受或拒绝，接受的改动才会写入项目，并且可以用 ⌘Z 撤销。")
+                Text("Codex 在项目的副本（位于 ~/Library/Caches/TeXFlow/codex）中修改文件，不会直接改动你的项目。每一轮结束后，XYZ TeXFlow 列出所有改动，你逐处接受或拒绝，接受的改动才会写入项目，并且可以用 ⌘Z 撤销。")
                     .font(.system(size: 11.5))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

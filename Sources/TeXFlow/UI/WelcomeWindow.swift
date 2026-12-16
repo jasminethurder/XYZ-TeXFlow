@@ -21,7 +21,7 @@ final class WelcomeWindowController: NSWindowController {
         window.titleVisibility = .hidden
         window.isMovableByWindowBackground = true
         window.isReleasedWhenClosed = false
-        window.title = "欢迎使用 TeXFlow"
+        window.title = "欢迎使用 XYZ TeXFlow"
         window.contentViewController = NSHostingController(rootView: WelcomeView())
         window.setContentSize(NSSize(width: 780, height: 480))
         window.center()
@@ -50,7 +50,7 @@ struct WelcomeView: View {
                 Image(nsImage: NSApp.applicationIconImage)
                     .resizable()
                     .frame(width: 112, height: 112)
-                Text("TeXFlow")
+                Text("XYZ TeXFlow")
                     .font(.system(size: 30, weight: .semibold, design: .rounded))
                     .padding(.top, 6)
                 Text("简洁高效的 LaTeX 写作工具")

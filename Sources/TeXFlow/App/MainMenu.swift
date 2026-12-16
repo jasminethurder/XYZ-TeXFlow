@@ -42,8 +42,8 @@ enum MainMenu {
         let services = NSMenu(title: "服务")
         let servicesItem = NSMenuItem(title: "服务", action: nil, keyEquivalent: "")
         servicesItem.submenu = services
-        let app = submenu("TeXFlow", [
-            item("关于 TeXFlow", #selector(NSApplication.orderFrontStandardAboutPanel(_:))),
+        let app = submenu("XYZ TeXFlow", [
+            item("关于 XYZ TeXFlow", #selector(NSApplication.orderFrontStandardAboutPanel(_:))),
             item("检查更新…", #selector(AppDelegate.checkForUpdates(_:))),
             sep(),
             item("设置…", #selector(AppDelegate.showSettings(_:)), ","),
@@ -51,11 +51,11 @@ enum MainMenu {
             sep(),
             servicesItem,
             sep(),
-            item("隐藏 TeXFlow", #selector(NSApplication.hide(_:)), "h"),
+            item("隐藏 XYZ TeXFlow", #selector(NSApplication.hide(_:)), "h"),
             item("隐藏其他", #selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option]),
             item("全部显示", #selector(NSApplication.unhideAllApplications(_:))),
             sep(),
-            item("退出 TeXFlow", #selector(NSApplication.terminate(_:)), "q"),
+            item("退出 XYZ TeXFlow", #selector(NSApplication.terminate(_:)), "q"),
         ])
         main.addItem(app)
 

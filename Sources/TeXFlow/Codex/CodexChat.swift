@@ -175,7 +175,7 @@ final class CodexChat {
             let (setup, sync) = prepared
             guard let exe = setup.executable else {
                 self.codexFound = false
-                self.finish(error: "没有找到 Codex 命令行。TeXFlow 会自动使用 ChatGPT 桌面版自带的 Codex；也可以在“设置 → Codex”里指定路径。")
+                self.finish(error: "没有找到 Codex 命令行。XYZ TeXFlow 会自动使用 ChatGPT 桌面版自带的 Codex；也可以在“设置 → Codex”里指定路径。")
                 return
             }
             self.codexFound = true

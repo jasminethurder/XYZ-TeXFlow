@@ -1,18 +1,20 @@
 #!/bin/bash
-# 发布新版本到 GitHub Releases：装了 TeXFlow 的人点“检查更新”就能一键升级。
+# 发布新版本到 GitHub Releases：装了 XYZ TeXFlow 的人点“检查更新”就能一键升级。
 #
 #   ./scripts/release.sh --setup-key      第一次发布前运行一次：生成签名密钥（存进“钥匙串”），公钥写进 Info.plist
 #   ./scripts/release.sh 1.2              发布 1.2，更新说明按提交记录自动生成
 #   ./scripts/release.sh 1.2 "修复了…"     发布 1.2，自己写更新说明（支持 Markdown）
 #
-# 依次做的事：检查 → 跑测试 → 改版本号并提交 → 推送 → 打包 TeXFlow.zip → 用钥匙串里的私钥签名
-#            → 在 GitHub 上创建 Release（TeXFlow.zip 和 update.json）
+# 依次做的事：检查 → 跑测试 → 改版本号并提交 → 推送 → 打包 XYZ-TeXFlow.zip → 用钥匙串里的私钥签名
+#            → 在 GitHub 上创建 Release（XYZ-TeXFlow.zip 和 update.json）
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 PLIST=Resources/Info.plist
 KEY_SERVICE="TeXFlow Update Signing"
 KEY_ACCOUNT="ed25519"
+APP="build/XYZ TeXFlow.app"
+ZIP="dist/XYZ-TeXFlow.zip"
 
 plist() { /usr/libexec/PlistBuddy -c "Print :$1" "$PLIST" 2>/dev/null || true; }
 tool() { swift run -q TeXFlowRelease "$@"; }
@@ -27,7 +29,7 @@ if [ "${1:-}" = "--setup-key" ]; then
             echo "✓ 钥匙串里已经有签名密钥，和 Info.plist 里的公钥一致，不需要再生成。"
             exit 0
         fi
-        die "钥匙串里已经有一把签名密钥，但和 Info.plist 里的公钥不一致。为了不让已安装的 TeXFlow 收不到更新，这里不会覆盖它。"
+        die "钥匙串里已经有一把签名密钥，但和 Info.plist 里的公钥不一致。为了不让已安装的 XYZ TeXFlow 收不到更新，这里不会覆盖它。"
     fi
     KEY="$(tool keygen)"
     # 通过标准输入交给 security，私钥不会出现在命令行参数里
@@ -38,7 +40,7 @@ if [ "${1:-}" = "--setup-key" ]; then
     /usr/libexec/PlistBuddy -c "Set :TFUpdatePublicKey $PUB" "$PLIST" 2>/dev/null \
         || /usr/libexec/PlistBuddy -c "Add :TFUpdatePublicKey string $PUB" "$PLIST"
     echo "✓ 已生成签名密钥，存在“钥匙串访问”里（搜索 TeXFlow），公钥已写进 $PLIST。"
-    echo "  请备份这把密钥：丢了以后，已经装好的 TeXFlow 就不再接受你发布的更新。"
+    echo "  请备份这把密钥：丢了以后，已经装好的 XYZ TeXFlow 就不再接受你发布的更新。"
     exit 0
 fi
 
@@ -88,30 +90,30 @@ git push -q origin main
 
 echo "▸ 打包"
 ./scripts/build_app.sh release >/dev/null
-rm -f dist/TeXFlow.zip dist/update.json
-ditto -c -k --sequesterRsrc --keepParent build/TeXFlow.app dist/TeXFlow.zip
-BUILT="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' build/TeXFlow.app/Contents/Info.plist)"
+rm -f "$ZIP" dist/update.json
+ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
+BUILT="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")"
 [ "$BUILT" = "$VERSION" ] || die "打包出来的版本号是 $BUILT，不是 $VERSION"
 
 echo "▸ 签名"
-SIG="$(private_key | tool sign dist/TeXFlow.zip)"
-tool verify dist/TeXFlow.zip "$SIG" "$PUB" >/dev/null || die "签名验证失败"
+SIG="$(private_key | tool sign "$ZIP")"
+tool verify "$ZIP" "$SIG" "$PUB" >/dev/null || die "签名验证失败"
 
 echo "▸ 在 GitHub 上发布 $TAG"
 DRAFT=0
 trap 'if [ $DRAFT = 1 ]; then gh release delete "$TAG" --repo "$REPO" --yes >/dev/null 2>&1; echo "已删除没发布完的草稿 $TAG" >&2; fi' EXIT
 NOTE_ARGS=(--generate-notes)
 [ -n "$NOTES" ] && NOTE_ARGS=(--notes "$NOTES")
-gh release create "$TAG" dist/TeXFlow.zip --repo "$REPO" --target "$(git rev-parse HEAD)" \
-    --title "TeXFlow $VERSION" "${NOTE_ARGS[@]}" --draft >/dev/null
+gh release create "$TAG" "$ZIP" --repo "$REPO" --target "$(git rev-parse HEAD)" \
+    --title "XYZ TeXFlow $VERSION" "${NOTE_ARGS[@]}" --draft >/dev/null
 DRAFT=1
 gh release view "$TAG" --repo "$REPO" --json body --jq .body \
     | tool manifest --version "$VERSION" --build "$BUILD" --min-os "$(plist LSMinimumSystemVersion)" \
-        --url "https://github.com/$REPO/releases/download/$TAG/TeXFlow.zip" --signature "$SIG" dist/TeXFlow.zip \
+        --url "https://github.com/$REPO/releases/download/$TAG/$(basename "$ZIP")" --signature "$SIG" "$ZIP" \
     > dist/update.json
 gh release upload "$TAG" dist/update.json --repo "$REPO" >/dev/null
 gh release edit "$TAG" --repo "$REPO" --draft=false --latest >/dev/null
 DRAFT=0
 
-echo "✓ 已发布 TeXFlow $VERSION：https://github.com/$REPO/releases/tag/$TAG"
-echo "  最新版的下载链接（可以直接发给别人）：https://github.com/$REPO/releases/latest/download/TeXFlow.zip"
+echo "✓ 已发布 XYZ TeXFlow $VERSION：https://github.com/$REPO/releases/tag/$TAG"
+echo "  最新版的下载链接（可以直接发给别人）：https://github.com/$REPO/releases/latest/download/$(basename "$ZIP")"

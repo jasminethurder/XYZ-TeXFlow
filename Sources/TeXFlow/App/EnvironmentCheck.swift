@@ -87,18 +87,18 @@ enum EnvironmentProbe {
 
         guard let bin = inUse else {
             if let partial = (candidates + shellDirs).first(where: { has($0, "pdflatex") }) {
-                notes.append("找到了 TeX，但缺少 TeXFlow 用来编译的 latexmk。在终端运行下面的命令安装，装好后再点“检测”。")
+                notes.append("找到了 TeX，但缺少 XYZ TeXFlow 用来编译的 latexmk。在终端运行下面的命令安装，装好后再点“检测”。")
                 return ToolReport(level: .warning, headline: "缺少 latexmk", path: partial,
                                   source: ToolVersion.texSource(path: partial), notes: notes,
                                   commands: tlmgrCommand(bin: partial, packages: ["latexmk"]).map { [$0] } ?? [],
                                   alternatives: alternatives)
             }
             if !alternatives.isEmpty {
-                notes.append("在下面的位置找到了 TeX，但 TeXFlow 默认不会去那里找。点“使用”即可。")
+                notes.append("在下面的位置找到了 TeX，但 XYZ TeXFlow 默认不会去那里找。点“使用”即可。")
                 return ToolReport(level: .warning, headline: "需要指定位置", notes: notes, alternatives: alternatives)
             }
-            notes.append("TeXFlow 需要 TeX 发行版才能编译。推荐安装 MacTeX（内容最全，约 6 GB）；想省空间可以装 BasicTeX，缺少的组件再用 tlmgr 补装。")
-            notes.append("装好后点“检测”，不用重新打开 TeXFlow。")
+            notes.append("XYZ TeXFlow 需要 TeX 发行版才能编译。推荐安装 MacTeX（内容最全，约 6 GB）；想省空间可以装 BasicTeX，缺少的组件再用 tlmgr 补装。")
+            notes.append("装好后点“检测”，不用重新打开 XYZ TeXFlow。")
             return ToolReport(level: .missing, headline: "未找到 TeX", notes: notes,
                               linkTitle: "下载 MacTeX", link: URL(string: "https://www.tug.org/mactex/"))
         }
@@ -336,7 +336,7 @@ struct ToolReportRow: View {
                             Spacer(minLength: 4)
                             Button("使用") { onUse(alt) }
                                 .controlSize(.small)
-                                .help("让 TeXFlow 改用这个位置")
+                                .help("让 XYZ TeXFlow 改用这个位置")
                         }
                     }
                 }
@@ -419,7 +419,7 @@ struct EnvironmentCheckSection: View {
         } header: {
             Text("运行环境")
         } footer: {
-            Text("TeXFlow 用 TeX 发行版编译文档；Codex 是可选的，用于 Codex 对话。新装或更新了这些软件后，点“检测”即可生效，不用重新打开 TeXFlow。")
+            Text("XYZ TeXFlow 用 TeX 发行版编译文档；Codex 是可选的，用于 Codex 对话。新装或更新了这些软件后，点“检测”即可生效，不用重新打开 XYZ TeXFlow。")
                 .font(.system(size: 11))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

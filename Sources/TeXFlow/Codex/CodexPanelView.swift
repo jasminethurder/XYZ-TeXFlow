@@ -929,7 +929,7 @@ private struct CodexMissingView: View {
             Label("没有找到 Codex 命令行", systemImage: "exclamationmark.triangle.fill")
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(.orange)
-            Text("安装 ChatGPT 桌面版后 TeXFlow 会自动使用其中的 Codex；也可以用 npm i -g @openai/codex 安装，或者在设置里指定 codex 的路径。")
+            Text("安装 ChatGPT 桌面版后 XYZ TeXFlow 会自动使用其中的 Codex；也可以用 npm i -g @openai/codex 安装，或者在设置里指定 codex 的路径。")
                 .font(.system(size: 11.5))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

@@ -31,7 +31,7 @@ public struct UpdateManifest: Codable, Equatable, Sendable {
     public var version: String
     public var build: String?
     public var minimumSystemVersion: String?
-    /// 更新包（TeXFlow.zip）的下载地址
+    /// 更新包（XYZ-TeXFlow.zip）的下载地址
     public var url: URL
     public var size: Int?
     /// 用作者私钥对整个 zip 文件做的 Ed25519 签名（base64）

@@ -23,7 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         didFinishLaunching = true
         let manager = WorkspaceManager.shared
 
-        // 命令行参数（便于从终端打开：TeXFlow.app/Contents/MacOS/TeXFlow path）
+        // 命令行参数（便于从终端打开："XYZ TeXFlow.app/Contents/MacOS/TeXFlow" path）
         let args = CommandLine.arguments.dropFirst().filter { !$0.hasPrefix("-") }
         for a in args {
             let u = URL(fileURLWithPath: (a as NSString).expandingTildeInPath)

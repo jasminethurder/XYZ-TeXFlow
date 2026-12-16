@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 import TeXFlowCore
 
-/// 检查更新与一键更新：更新信息（update.json）和更新包（TeXFlow.zip）发布在 GitHub Releases 上，
+/// 检查更新与一键更新：更新信息（update.json）和更新包（XYZ-TeXFlow.zip）发布在 GitHub Releases 上，
 /// 更新包带有作者的 Ed25519 签名，用 Info.plist 里的公钥验证通过才会安装
 @MainActor
 @Observable
@@ -45,7 +45,7 @@ final class Updater {
         return s
     }
 
-    /// 例如 https://github.com/<作者>/TeXFlow/releases/latest/download/update.json
+    /// 例如 https://github.com/<作者>/XYZ-TeXFlow/releases/latest/download/update.json
     static var feedURL: URL? {
         let override = UserDefaults.standard.string(forKey: SettingsKey.updateFeedOverride) ?? ""
         if !override.isEmpty { return URL(string: override) }
@@ -83,7 +83,7 @@ final class Updater {
         }
         guard let feed = Self.feedURL else {
             if userInitiated {
-                phase = .failed("这个版本的 TeXFlow 没有设置更新地址。")
+                phase = .failed("这个版本的 XYZ TeXFlow 没有设置更新地址。")
                 UpdateWindowController.shared.show()
             }
             return
@@ -146,11 +146,11 @@ final class Updater {
         guard case .available(let m) = phase else { return }
         if let reason = Self.installBlocker() { phase = .failed(reason); return }
         if let min = m.minimumSystemVersion, !Self.systemIsAtLeast(min) {
-            phase = .failed("TeXFlow \(m.version) 需要 macOS \(min) 或更高版本。")
+            phase = .failed("XYZ TeXFlow \(m.version) 需要 macOS \(min) 或更高版本。")
             return
         }
         guard let key = Self.infoString("TFUpdatePublicKey") else {
-            phase = .failed("这个版本的 TeXFlow 没有内置签名公钥，不能自动更新。请到下载页面手动下载新版本。")
+            phase = .failed("这个版本的 XYZ TeXFlow 没有内置签名公钥，不能自动更新。请到下载页面手动下载新版本。")
             return
         }
         phase = .downloading(m, 0)
@@ -260,10 +260,10 @@ final class Updater {
         guard let app = (try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: nil))?
                 .first(where: { $0.pathExtension == "app" }),
               let info = NSDictionary(contentsOf: app.appendingPathComponent("Contents/Info.plist")) else {
-            return fail("更新包里没有找到 TeXFlow。")
+            return fail("更新包里没有找到 XYZ TeXFlow。")
         }
         guard info["CFBundleIdentifier"] as? String == bundleID else {
-            return fail("更新包里的程序不是 TeXFlow。")
+            return fail("更新包里的程序不是 XYZ TeXFlow。")
         }
         let version = info["CFBundleShortVersionString"] as? String ?? "0"
         guard AppVersion.isNewer(version, than: currentVersion) else {
@@ -313,13 +313,22 @@ final class Updater {
             staged = nil
             cleanUpStaging()
             relaunchAfterInstall = false
-            phase = .failed("安装 TeXFlow \(manifest?.version ?? "") 失败：\(error.localizedDescription)")
+            phase = .failed("安装 XYZ TeXFlow \(manifest?.version ?? "") 失败：\(error.localizedDescription)")
             UpdateWindowController.shared.show()
             return false
         }
         staged = nil
         cleanUpStaging()
-        if relaunchAfterInstall { Self.relaunch(target) }
+        // 新版本的 .app 换了名字时（例如 TeXFlow.app → XYZ TeXFlow.app），顺便改成新名字；
+        // 改不了（同名文件已存在等）就保留原来的名字，不影响使用
+        var installed = target
+        let renamed = target.deletingLastPathComponent().appendingPathComponent(app.lastPathComponent)
+        if renamed.lastPathComponent != target.lastPathComponent,
+           !FileManager.default.fileExists(atPath: renamed.path),
+           (try? FileManager.default.moveItem(at: target, to: renamed)) != nil {
+            installed = renamed
+        }
+        if relaunchAfterInstall { Self.relaunch(installed) }
         return true
     }
 
@@ -345,9 +354,9 @@ final class Updater {
     /// 不能自动替换自己的情况
     private static func installBlocker() -> String? {
         let target = Bundle.main.bundleURL
-        guard target.pathExtension == "app" else { return "只有打包好的 TeXFlow.app 才能自动更新。" }
+        guard target.pathExtension == "app" else { return "只有打包好的 .app 才能自动更新。" }
         if target.path.contains("/AppTranslocation/") {
-            return "TeXFlow 现在是直接从“下载”等文件夹里打开的，系统不允许它更新自己。请先退出 TeXFlow，把它拖进“应用程序”文件夹，再从那里打开。"
+            return "XYZ TeXFlow 现在是直接从“下载”等文件夹里打开的，系统不允许它更新自己。请先退出 XYZ TeXFlow，把它拖进“应用程序”文件夹，再从那里打开。"
         }
         let fm = FileManager.default
         if !fm.isWritableFile(atPath: target.deletingLastPathComponent().path) || !fm.isWritableFile(atPath: target.path) {
@@ -441,7 +450,7 @@ struct UpdateView: View {
                 Button("取消") { updater.dismiss() }
             }
         case .upToDate:
-            Text("TeXFlow 已是最新版本").font(.headline)
+            Text("XYZ TeXFlow 已是最新版本").font(.headline)
             secondary("当前版本 \(Updater.currentVersion)。")
             Toggle("自动检查更新", isOn: $autoCheck)
             HStack {
@@ -449,8 +458,8 @@ struct UpdateView: View {
                 Button("好") { updater.dismiss() }.keyboardShortcut(.defaultAction)
             }
         case .available(let m):
-            Text("TeXFlow \(m.version) 可用").font(.headline)
-            secondary("你现在用的是 \(Updater.currentVersion)。点“立即更新”后，TeXFlow 会下载新版本、自动替换并重新打开，打开着的项目会自动恢复。")
+            Text("XYZ TeXFlow \(m.version) 可用").font(.headline)
+            secondary("你现在用的是 \(Updater.currentVersion)。点“立即更新”后，XYZ TeXFlow 会下载新版本、自动替换并重新打开，打开着的项目会自动恢复。")
             notes(m)
             Toggle("自动检查更新", isOn: $autoCheck)
             HStack {
@@ -461,7 +470,7 @@ struct UpdateView: View {
             }
             .padding(.top, 4)
         case .downloading(let m, let fraction):
-            Text("正在下载 TeXFlow \(m.version)…").font(.headline)
+            Text("正在下载 XYZ TeXFlow \(m.version)…").font(.headline)
             ProgressView(value: fraction)
             if let size = m.size {
                 secondary("\(Self.megabytes(Double(size) * fraction)) / \(Self.megabytes(Double(size)))")
@@ -471,17 +480,17 @@ struct UpdateView: View {
                 Button("取消") { updater.cancelDownload() }
             }
         case .ready(let m):
-            Text("TeXFlow \(m.version) 已经下载好了").font(.headline)
-            secondary("退出 TeXFlow 时会自动换成新版本。也可以现在就安装并重新打开。")
+            Text("XYZ TeXFlow \(m.version) 已经下载好了").font(.headline)
+            secondary("退出 XYZ TeXFlow 时会自动换成新版本。也可以现在就安装并重新打开。")
             HStack {
                 Spacer()
                 Button("稍后") { UpdateWindowController.shared.close() }
                 Button("安装并重新打开") { updater.installNow() }.keyboardShortcut(.defaultAction)
             }
         case .installing(let m):
-            Text("正在安装 TeXFlow \(m.version)…").font(.headline)
+            Text("正在安装 XYZ TeXFlow \(m.version)…").font(.headline)
             ProgressView().progressViewStyle(.linear)
-            secondary("TeXFlow 会自动退出并重新打开。")
+            secondary("XYZ TeXFlow 会自动退出并重新打开。")
         case .failed(let message):
             Text("无法完成更新").font(.headline)
             secondary(message).textSelection(.enabled)
