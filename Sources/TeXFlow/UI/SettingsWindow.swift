@@ -114,6 +114,7 @@ struct GeneralSettingsView: View {
 
 struct EditorSettingsView: View {
     @AppStorage(SettingsKey.theme) private var theme = "default"
+    @AppStorage(SettingsKey.appearance) private var appearance = AppAppearance.system.rawValue
     @AppStorage(SettingsKey.fontName) private var fontName = ""
     @AppStorage(SettingsKey.fontSize) private var fontSize = 14.0
     @AppStorage(SettingsKey.lineHeight) private var lineHeight = 1.35
@@ -138,10 +139,20 @@ struct EditorSettingsView: View {
 
     var body: some View {
         SettingsPage {
-            Section("外观") {
-                Picker("配色主题", selection: $theme) {
-                    ForEach(EditorTheme.names, id: \.id) { t in Text(t.title).tag(t.id) }
+            Section {
+                Picker("界面外观", selection: $appearance) {
+                    ForEach(AppAppearance.allCases) { a in Text(a.title).tag(a.rawValue) }
                 }
+                .pickerStyle(.segmented)
+                ThemePicker(selection: $theme)
+            } header: {
+                Text("配色主题")
+            } footer: {
+                Text("每个主题都有浅色和深色两套，跟着界面外观切换。也可以在菜单“显示 › 编辑器主题”里换。")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+            }
+            Section("字体与显示") {
                 Picker("字体", selection: $fontName) {
                     ForEach(Self.fontCandidates, id: \.0) { f in Text(f.1).tag(f.0) }
                 }

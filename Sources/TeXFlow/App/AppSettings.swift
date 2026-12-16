@@ -27,6 +27,32 @@ enum EngineChoice: String, CaseIterable, Identifiable, Codable {
     }
 }
 
+/// 界面外观：跟随系统，或固定用浅色 / 深色
+enum AppAppearance: String, CaseIterable, Identifiable {
+    case system, light, dark
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .system: return "跟随系统"
+        case .light: return "浅色"
+        case .dark: return "深色"
+        }
+    }
+    var nsAppearance: NSAppearance? {
+        switch self {
+        case .system: return nil
+        case .light: return NSAppearance(named: .aqua)
+        case .dark: return NSAppearance(named: .darkAqua)
+        }
+    }
+
+    /// 应用到整个程序；编辑器主题的颜色是动态的，会跟着切换成浅色或深色那一套
+    @MainActor static func applyCurrent() {
+        let a = AppSettings.shared.appearance.nsAppearance
+        if NSApp.appearance != a { NSApp.appearance = a }
+    }
+}
+
 enum SettingsKey {
     static let fontName = "editor.fontName"
     static let fontSize = "editor.fontSize"
@@ -57,6 +83,7 @@ enum SettingsKey {
     static let codexModel = "codex.model"
     static let codexEffort = "codex.effort"
 
+    static let appearance = "general.appearance"
     static let restoreProjects = "general.restore"
     static let lastProjectParent = "general.lastParent"
 
@@ -96,6 +123,7 @@ final class AppSettings {
             SettingsKey.extraArgs: "",
             SettingsKey.followCursor: true,
             SettingsKey.pdfNightMode: false,
+            SettingsKey.appearance: AppAppearance.system.rawValue,
             SettingsKey.restoreProjects: true,
             SettingsKey.updateAutoCheck: true,
         ])
@@ -137,6 +165,9 @@ final class AppSettings {
         set { defaults.set(newValue, forKey: SettingsKey.pdfNightMode) }
     }
     var restoreProjects: Bool { defaults.bool(forKey: SettingsKey.restoreProjects) }
+    var appearance: AppAppearance {
+        AppAppearance(rawValue: defaults.string(forKey: SettingsKey.appearance) ?? "") ?? .system
+    }
 
     func adjustFontSize(by delta: CGFloat) {
         let s = max(9, min(40, fontSize + delta))
@@ -175,6 +206,7 @@ final class SettingsObserver {
     func start() {
         token = NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
             guard let self else { return }
+            MainActor.assumeIsolated { AppAppearance.applyCurrent() }
             let sig = AppSettings.shared.editorSignature
             if sig != self.lastSignature {
                 self.lastSignature = sig

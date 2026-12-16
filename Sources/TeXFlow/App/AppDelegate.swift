@@ -2,13 +2,14 @@ import AppKit
 import TeXFlowCore
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemValidation {
     private var pendingURLs: [URL] = []
     private var didFinishLaunching = false
     private var recentMenu: NSMenu?
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         AppSettings.registerDefaults()
+        AppAppearance.applyCurrent()
         let menu = MainMenu.build()
         NSApp.mainMenu = menu.main
         NSApp.windowsMenu = menu.window
@@ -114,6 +115,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc func openTeXDocumentation(_ sender: Any?) {
         NSWorkspace.shared.open(URL(string: "https://www.overleaf.com/learn")!)
+    }
+
+    // MARK: - 主题与外观
+
+    @objc func setEditorThemeFromMenu(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? String else { return }
+        UserDefaults.standard.set(id, forKey: SettingsKey.theme)
+    }
+
+    @objc func setAppearanceFromMenu(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String, AppAppearance(rawValue: raw) != nil else { return }
+        UserDefaults.standard.set(raw, forKey: SettingsKey.appearance)
+    }
+
+    func validateMenuItem(_ item: NSMenuItem) -> Bool {
+        switch item.action {
+        case #selector(setEditorThemeFromMenu(_:)):
+            item.state = (item.representedObject as? String) == AppSettings.shared.themeName ? .on : .off
+        case #selector(setAppearanceFromMenu(_:)):
+            item.state = (item.representedObject as? String) == AppSettings.shared.appearance.rawValue ? .on : .off
+        default:
+            break
+        }
+        return true
     }
 
     // MARK: - 「打开最近使用」菜单

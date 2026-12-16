@@ -1,4 +1,5 @@
 import AppKit
+import TeXFlowCore
 
 /// 中文主菜单（代码构建）
 @MainActor
@@ -154,6 +155,17 @@ enum MainMenu {
         ]))
 
         // 显示
+        let themeItems: [NSMenuItem] = ThemePalette.all.map { p in
+            let i = item(p.title, #selector(AppDelegate.setEditorThemeFromMenu(_:)))
+            i.representedObject = p.id
+            i.toolTip = p.detail
+            return i
+        }
+        let appearanceItems: [NSMenuItem] = AppAppearance.allCases.map { a in
+            let i = item(a.title, #selector(AppDelegate.setAppearanceFromMenu(_:)))
+            i.representedObject = a.rawValue
+            return i
+        }
         main.addItem(submenu("显示", [
             item("文件", #selector(WorkspaceWindowController.showFilesTab(_:)), "1"),
             item("大纲", #selector(WorkspaceWindowController.showOutlineTab(_:)), "2"),
@@ -172,6 +184,9 @@ enum MainMenu {
             hidden("放大", #selector(WorkspaceWindowController.zoomIn(_:)), "=", [.command]),
             item("缩小", #selector(WorkspaceWindowController.zoomOut(_:)), "-"),
             item("实际大小", #selector(WorkspaceWindowController.resetZoom(_:)), "0"),
+            sep(),
+            submenu("编辑器主题", themeItems),
+            submenu("外观", appearanceItems),
             sep(),
             item("进入全屏幕", #selector(NSWindow.toggleFullScreen(_:)), "f", [.command, .control]),
         ]))

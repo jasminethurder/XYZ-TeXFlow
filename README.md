@@ -4,7 +4,8 @@ XYZ TeXFlow 是一个 macOS 原生的 LaTeX 编辑器，属于 XYZ 系列。左�
 
 ## 主要功能
 
-- **写作**：LaTeX 语法高亮和自动补全，补全范围包括命令、环境、`\ref`、`\cite`（读取 .bib）和文件路径。另有 4 套配色，以及中英文分开的字数统计。
+- **写作**：LaTeX 语法高亮和自动补全，补全范围包括命令、环境、`\ref`、`\cite`（读取 .bib）和文件路径。另有中英文分开的字数统计。
+- **配色主题**：11 套编辑器主题，每套都有浅色和深色两版：默认（Xcode 风格）、GitHub、Solarized、Nord、Catppuccin、Tokyo Night、Gruvbox、Rosé Pine、One，以及 XYZ 原创的“宣纸 · 墨夜”和“青瓷”。在“设置 › 编辑器”里看着预览选，或者用菜单“显示 › 编辑器主题”切换。界面可以跟随系统，也可以固定为浅色或深色。
 - **编译**：用你电脑上的 TeX Live（`latexmk`）编译，结果和命令行一致。程序会自动判断用 pdfLaTeX、XeLaTeX 还是 LuaLaTeX，也支持多文件项目。辅助文件放在项目里隐藏的 `.texflow` 文件夹中。
 - **中文错误提示**：常见错误都附有中文解释和修改建议，出错行会标红，按 ⌘' 依次跳到每个问题。
 - **PDF 预览**：重新编译后停在原来的阅读位置。支持 SyncTeX 双向跳转：⇧⌘J 从源码跳到 PDF，在 PDF 上 ⌘+点击跳回源码。
@@ -90,7 +91,7 @@ swift test
 ## 代码结构
 
 ```
-Sources/TeXFlowCore/     纯逻辑：日志解析、错误解释、SyncTeX、BibTeX、项目模板、差异计算、版本与签名校验等
+Sources/TeXFlowCore/     纯逻辑：日志解析、错误解释、SyncTeX、BibTeX、项目模板、差异计算、版本与签名校验、主题配色等
 Sources/TeXFlow/         界面：编辑器、PDF 预览、Codex 面板、设置、运行环境检测、自动更新
 Sources/TeXFlowRelease/  发布用的签名小工具（scripts/release.sh 会调用）
 Tests/                   TeXFlowCore 的单元测试
